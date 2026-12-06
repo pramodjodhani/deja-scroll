@@ -75,7 +75,7 @@ class NotionJournalTest extends TestCase
         $notion->sync();
         $notion->sync();
 
-        $queries = Http::recorded(fn (Request $r) => str_contains($r->url(), '/query'));
+        $queries = Http::recorded(fn (Request $r) => str_contains($r->url(), '/query'))->values();
         $this->assertArrayNotHasKey('filter', $queries[0][0]->data());
         $this->assertSame('last_edited_time', $queries[1][0]->data()['filter']['timestamp']);
         $this->assertSame(1, Item::count());
