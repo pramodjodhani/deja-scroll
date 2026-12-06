@@ -45,6 +45,7 @@ export default function Feed({ onOpenSettings }) {
     }, [exhausted, atLimit]);
 
     // Load the next batch when the bottom sentinel comes into view.
+    // Re-observing after every batch also catches "still in view after loading".
     useEffect(() => {
         const el = sentinel.current;
         if (!el) return undefined;
@@ -55,7 +56,7 @@ export default function Feed({ onOpenSettings }) {
         );
         observer.observe(el);
         return () => observer.disconnect();
-    }, [loadMore]);
+    }, [loadMore, items.length]);
 
     const removeItem = (id) => setItems((prev) => prev.filter((i) => i.id !== id));
 
