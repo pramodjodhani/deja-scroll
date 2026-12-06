@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Déjà Scroll options</title>
+    <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+    <h1>Déjà Scroll</h1>
+
+    <form id="form">
+        <label>Server URL
+            <input id="serverUrl" type="url" placeholder="https://deja.yourdomain.com" required>
+        </label>
+        <label>Extension token
+            <input id="token" type="password" placeholder="DEJA_INGEST_TOKEN from your .env" required>
+        </label>
+
+        <h2>Kindle</h2>
+        <label>Kindle notebook site
+            <select id="amazonDomain">
+                <option value="read.amazon.in">read.amazon.in (India)</option>
+                <option value="read.amazon.com">read.amazon.com (US / global)</option>
+                <option value="read.amazon.co.uk">read.amazon.co.uk</option>
+                <option value="read.amazon.ca">read.amazon.ca</option>
+                <option value="read.amazon.com.au">read.amazon.com.au</option>
+                <option value="read.amazon.de">read.amazon.de</option>
+            </select>
+        </label>
+        <label>Sync automatically every
+            <select id="autoSyncDays">
+                <option value="0">never (manual only)</option>
+                <option value="1">day</option>
+                <option value="3">3 days</option>
+                <option value="7">week</option>
+            </select>
+        </label>
+
+        <h2>X redirect</h2>
+        <label class="check"><input id="redirectEnabled" type="checkbox"> Send me to Déjà Scroll when I open X</label>
+        <label>After
+            <input id="redirectDelay" type="number" min="0" max="120"> seconds
+        </label>
+
+        <div class="row">
+            <button type="submit">Save</button>
+            <button type="button" id="test" class="secondary">Test connection</button>
+        </div>
+        <p id="message" class="muted"></p>
+    </form>
+
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+</body>
+</html>
