@@ -70,10 +70,7 @@ class XBookmarks
             'code_verifier' => $pending['verifier'],
         ]));
 
-        $me = Http::withToken($this->accessToken())
-            ->get(self::API.'/users/me')
-            ->throw()
-            ->json('data');
+        $me = $this->apiGet('/users/me')['data'];
 
         $tokens = SyncState::getValue(self::TOKEN_KEY);
         $tokens['user_id'] = $me['id'];
@@ -114,10 +111,7 @@ class XBookmarks
                 'media.fields' => 'url,preview_image_url,type',
             ] + ($paginationToken ? ['pagination_token' => $paginationToken] : []);
 
-            $response = Http::withToken($this->accessToken())
-                ->get(self::API."/users/{$userId}/bookmarks", $query)
-                ->throw()
-                ->json();
+            $response = $this->apiGet("/users/{$userId}/bookmarks", $query);
 
             $users = collect($response['includes']['users'] ?? [])->keyBy('id');
             $media = collect($response['includes']['media'] ?? [])->keyBy('media_key');
@@ -154,6 +148,27 @@ class XBookmarks
         } while ($paginationToken && ($full || ! $seenKnown));
 
         return ['fetched' => $fetched, 'created' => $created];
+    }
+
+    /**
+     * Sends a GET request to the X API and returns the decoded JSON.
+     *
+     * Every read (your profile, your bookmarks) goes through here, so
+     * billing errors are handled in one place.
+     *
+     * Why: X bills reads from prepaid credits. When they run out, X answers
+     * with HTTP 402, and the raw error is long and gets cut off in the
+     * settings page. This turns it into a short message that says what to do.
+     */
+    private function apiGet(string $path, array $query = []): array
+    {
+        $response = Http::withToken($this->accessToken())->get(self::API.$path, $query);
+
+        if ($response->status() === 402) {
+            throw new RuntimeException('Your X API credits are used up. Top up at https://console.x.com, then sync again.');
+        }
+
+        return $response->throw()->json();
     }
 
     private function accessToken(): string

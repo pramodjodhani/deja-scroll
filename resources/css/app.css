@@ -291,3 +291,6 @@ input {
 .source__actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
 
 .settings__footer { display: flex; gap: 0.6rem; justify-content: space-between; margin-top: 0.5rem; }
+
+/* X's embed sets its own width (max 550px); keep it centred and tidy. */
+.card__embed .twitter-tweet { margin: 0.25rem auto 0.5rem !important; }
