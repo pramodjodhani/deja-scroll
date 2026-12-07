@@ -56,6 +56,14 @@ Each page becomes one card: title, date, and its text (paragraphs, headings, lis
 
 The first sync pulls all bookmarks the API returns; later syncs stop at the first page that has a bookmark already stored, so a daily sync costs cents a month.
 
+**Free alternative (no API credits):** open <https://x.com/i/bookmarks>, paste [tools/x-bookmarks-export.js](tools/x-bookmarks-export.js) into the browser console, and let it scroll to the end. It downloads `x-bookmarks.txt`. Then run:
+
+```sh
+php artisan deja:import-x-urls ~/Downloads/x-bookmarks.txt
+```
+
+Each tweet is fetched from X's free oEmbed endpoint (text, author, date, and the embed HTML in `meta.oembed_html`). There are no images, and tweets that were deleted or are from private accounts are skipped. Run it again after a new export: tweets already stored are skipped. Tweets imported this way and tweets from the API sync share the same IDs, so they never duplicate.
+
 ### Kindle highlights
 
 1. `php artisan deja:token` and put the value in `DEJA_INGEST_TOKEN`.

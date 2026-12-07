@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import TweetEmbed from './TweetEmbed.jsx';
 
 const LONG_TEXT = 600;
 
@@ -13,6 +14,7 @@ export default function Card({ item, onHidden }) {
     const [expanded, setExpanded] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const [overflowing, setOverflowing] = useState(false);
+    const [embedded, setEmbedded] = useState(false);
     const bodyRef = useRef(null);
 
     useLayoutEffect(() => {
@@ -38,6 +40,7 @@ export default function Card({ item, onHidden }) {
     };
 
     const isQuote = item.source === 'kindle';
+    const tweetId = item.source === 'x' ? item.url?.match(/\/status\/(\d+)/)?.[1] : null;
     const clamp = !expanded && (item.body?.length ?? 0) > LONG_TEXT;
 
     return (
@@ -54,26 +57,31 @@ export default function Card({ item, onHidden }) {
 
             {item.title && !isQuote && <h2 className="card__title">{item.title}</h2>}
 
-            {item.media_url && (
-                <img className="card__media" src={item.media_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
-            )}
+            {tweetId && <TweetEmbed tweetId={tweetId} onLoaded={() => setEmbedded(true)} />}
 
-            {item.body && (
-                <div ref={bodyRef} className={`card__body${isQuote ? ' card__body--quote' : ''}${clamp ? ' card__body--clamped' : ''}`}>
-                    {item.body}
-                </div>
-            )}
-            {clamp && overflowing && (
-                <button className="link" onClick={() => setExpanded(true)}>Read more</button>
-            )}
+            {/* Once the X embed is on screen it already shows all of this. */}
+            {!embedded && <>
+                {item.media_url && (
+                    <img className="card__media" src={item.media_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                )}
 
-            {item.note && <p className="card__note"><strong>Your note:</strong> {item.note}</p>}
+                {item.body && (
+                    <div ref={bodyRef} className={`card__body${isQuote ? ' card__body--quote' : ''}${clamp ? ' card__body--clamped' : ''}`}>
+                        {item.body}
+                    </div>
+                )}
+                {clamp && overflowing && (
+                    <button className="link" onClick={() => setExpanded(true)}>Read more</button>
+                )}
 
-            {(isQuote ? item.title || item.author : item.author) && (
-                <p className="card__source">
-                    {isQuote ? <>— <em>{item.title}</em>{item.author ? `, ${item.author}` : ''}</> : item.author}
-                </p>
-            )}
+                {item.note && <p className="card__note"><strong>Your note:</strong> {item.note}</p>}
+
+                {(isQuote ? item.title || item.author : item.author) && (
+                    <p className="card__source">
+                        {isQuote ? <>— <em>{item.title}</em>{item.author ? `, ${item.author}` : ''}</> : item.author}
+                    </p>
+                )}
+            </>}
 
             <div className="card__actions">
                 <button className={`icon${starred ? ' icon--on' : ''}`} onClick={toggleStar} aria-label={starred ? 'Unstar' : 'Star'}>
